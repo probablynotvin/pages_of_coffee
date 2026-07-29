@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pages of Coffee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#120D0A;
+    --black-2:#1C140F;
+    --brown:#3B2A1D;
+    --brown-warm:#7A4B24;
+    --gold:#B98A46;
+    --paper:#EFE3C8;
+    --paper-2:#E4D5AF;
+    --ink:#231A12;
+    --ink-soft:#4A3620;
+    --cream:#EDE2CC;
+    --cream-dim:#B7A98D;
+    --line: rgba(239,227,200,0.14);
+    --shadow: rgba(0,0,0,0.5);
+    --sidebar-w: 236px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--black);
+    color:var(--cream);
+    font-family:'Courier Prime', 'Lora', serif;
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+
+  ::selection{background:var(--gold); color:var(--black);}
+
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    letter-spacing:-0.01em;
+    color:var(--cream);
+  }
+
+  .eyebrow{
+    font-family:'Special Elite', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+
+  a{color:inherit;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+  }
+
+  /* ---------- texture: paper grain over black ---------- */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(185,138,70,0.05) 0, transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(122,75,36,0.06) 0, transparent 50%);
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .ring-stain{
+    position:absolute;
+    pointer-events:none;
+    opacity:0.5;
+  }
+
+  /* ---------- sidebar nav ---------- */
+  .sidebar{
+    position:fixed;
+    top:0; left:0; bottom:0;
+    width:var(--sidebar-w);
+    background:var(--black-2);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    padding:2rem 1.6rem 1.8rem;
+    z-index:200;
+    transition:transform .35s ease;
+  }
+  .sidebar-brand{
+    display:flex; align-items:center; gap:0.7rem;
+    margin-bottom:2.6rem;
+  }
+  .logo-badge{
+    width:36px; height:36px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #8C5A2E 0%, #5C3A1D 55%, #2B1B0E 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Special Elite', monospace;
+    color:var(--paper);
+    font-size:0.6rem;
+    box-shadow:0 2px 8px var(--shadow);
+    flex-shrink:0;
+    border:1px solid var(--gold);
+    object-fit:cover;
+  }
+  .sidebar-brand span{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:1rem;
+    line-height:1.2;
+    color:var(--cream);
+  }
+  .sidebar-links{
+    display:flex;
+    flex-direction:column;
+    gap:1.5rem;
+    font-family:'Special Elite', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
+  .sidebar-links a{
+    text-decoration:none;
+    color:var(--cream-dim);
+    position:relative;
+    padding-left:0.9rem;
+    transition:color .2s ease;
+  }
+  .sidebar-links a::before{
+    content:"—";
+    position:absolute;
+    left:0;
+    color:var(--gold);
+    opacity:0;
+    transition:opacity .2s ease;
+  }
+  .sidebar-links a:hover{ color:var(--paper); }
+  .sidebar-links a:hover::before{ opacity:1; }
+
+  .sidebar-footer{
+    margin-top:auto;
+    padding-top:1.8rem;
+    border-top:1px solid var(--line);
+  }
+  .fb-link{
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+    text-decoration:none;
+    color:var(--cream-dim);
+    font-family:'Special Elite', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    transition:color .2s ease;
+  }
+  .fb-link:hover{ color:var(--gold); }
+  .fb-icon{
+    width:22px; height:22px;
+    border-radius:50%;
+    background:var(--brown);
+    border:1px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:0.78rem;
+    color:var(--paper);
+    flex-shrink:0;
+  }
+  .sidebar-note{
+    margin-top:1rem;
+    font-size:0.68rem;
+    color:var(--cream-dim);
+    opacity:0.6;
+    font-style:italic;
+  }
+
+  /* ---------- mobile menu toggle ---------- */
+  .menu-toggle{
+    display:none;
+    position:fixed;
+    top:1.4rem; left:1.4rem;
+    z-index:300;
+    width:42px; height:38px;
+    background:var(--black-2);
+    border:1px solid var(--line);
+    cursor:pointer;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+  .menu-toggle span{
+    display:block;
+    width:20px; height:2px;
+    background:var(--paper);
+    transition:transform .3s ease, opacity .3s ease;
+  }
+  .menu-toggle.open span:nth-child(1){ transform:translateY(8px) rotate(45deg); }
+  .menu-toggle.open span:nth-child(2){ opacity:0; }
+  .menu-toggle.open span:nth-child(3){ transform:translateY(-8px) rotate(-45deg); }
+
+  .nav-scrim{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.55);
+    z-index:190;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s ease;
+  }
+
+  @media (max-width:860px){
+    .sidebar{ transform:translateX(-100%); }
+    .sidebar.open{ transform:translateX(0); box-shadow:12px 0 30px -12px var(--shadow); }
+    .menu-toggle{ display:flex; }
+    .nav-scrim.open{ opacity:1; pointer-events:auto; }
+    main{ margin-left:0 !important; }
+  }
+
+  /* ---------- main content offset ---------- */
+  main{
+    margin-left:var(--sidebar-w);
+    position:relative;
+  }
+
+  /* ---------- scroll cup ---------- */
+  #scroll-cup{
+    position:fixed;
+    right:1.6rem;
+    bottom:1.6rem;
+    z-index:120;
+    width:52px; height:60px;
+  }
+  #scroll-cup svg{width:100%; height:100%; display:block; overflow:visible;}
+  #steam path{
+    stroke:var(--cream-dim);
+    stroke-width:1.4;
+    fill:none;
+    stroke-linecap:round;
+    opacity:0;
+  }
+  .steaming #steam path{
+    opacity:0.6;
+    animation:steamrise 3.2s ease-in-out infinite;
+  }
+  #steam path:nth-child(2){animation-delay:0.6s;}
+  @keyframes steamrise{
+    0%{ transform:translateY(0) scaleY(1); opacity:0; }
+    30%{ opacity:0.6; }
+    100%{ transform:translateY(-9px) scaleY(1.15); opacity:0; }
+  }
+  #cup-progress-label{
+    position:absolute;
+    right:100%;
+    top:50%;
+    transform:translateY(-50%);
+    margin-right:0.6rem;
+    font-family:'Special Elite', monospace;
+    font-size:0.62rem;
+    color:var(--cream-dim);
+    white-space:nowrap;
+    opacity:0.8;
+  }
+
+  /* ---------- section shell ---------- */
+  section{
+    position:relative;
+    z-index:2;
+    padding:7rem 2.5rem;
+    max-width:920px;
+    margin:0 auto;
+  }
+  .page-mark{
+    font-family:'Special Elite', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.1em;
+    color:var(--gold);
+    opacity:0.8;
+    margin-bottom:2.2rem;
+    display:flex;
+    align-items:center;
+    gap:0.7rem;
+  }
+  .page-mark::after{
+    content:"";
+    height:1px; flex:1;
+    background:var(--line);
+  }
+
+  /* ---------- hero ---------- */
+  #hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    max-width:100%;
+    padding-top:6rem;
+    position:relative;
+  }
+  #hero .ring-stain.r1{ width:340px; top:8%; left:6%; opacity:0.28; }
+  #hero .ring-stain.r2{ width:220px; bottom:10%; right:8%; opacity:0.22; }
+
+  .hero-eyebrow{
+    font-family:'Special Elite', monospace;
+    font-size:0.75rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:1.6rem;
+  }
+  h1.hero-title{
+    font-family:'Special Elite', monospace;
+    font-size:clamp(1.9rem, 5.6vw, 3.6rem);
+    line-height:1.25;
+    max-width:16ch;
+    color:var(--paper);
+  }
+  h1.hero-title em{
+    font-style:italic;
+    font-family:'Fraunces', serif;
+    color:var(--gold);
+    font-weight:500;
+  }
+  .hero-sub{
+    margin-top:1.8rem;
+    max-width:40ch;
+    font-size:1.02rem;
+    color:var(--cream-dim);
+    font-style:italic;
+    font-family:'Fraunces', serif;
+  }
+  .hero-scrolldown{
+    margin-top:3.4rem;
+    display:flex; flex-direction:column; align-items:center; gap:0.5rem;
+    font-family:'Special Elite', monospace;
+    font-size:0.65rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    opacity:0.7;
+    color:var(--cream-dim);
+  }
+  .hero-scrolldown .line{
+    width:1px; height:34px;
+    background:linear-gradient(var(--gold), transparent);
+    animation:pulse-line 2s ease-in-out infinite;
+  }
+  @keyframes pulse-line{ 0%,100%{opacity:0.4;} 50%{opacity:1;} }
+
+  /* ---------- fade-in-on-scroll ---------- */
+  .reveal{
+    opacity:0;
+    transform:translateY(26px);
+    transition:opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ---------- section 1: writing a realization ---------- */
+  #realization{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:2.4rem;
+  }
+  #realization h2{ font-size:clamp(1.9rem, 4.2vw, 2.7rem); max-width:16ch; }
+  .lede{ font-size:1.08rem; color:var(--cream-dim); max-width:56ch; font-family:'Fraunces', serif; }
+
+  .journal-excerpt{
+    position:relative;
+    margin-top:1rem;
+    padding:2.2rem 2.4rem;
+    background:var(--paper);
+    border-left:4px solid var(--brown-warm);
+    font-family:'Special Elite', monospace;
+    font-size:0.95rem;
+    color:var(--ink);
+    box-shadow:0 18px 36px -18px var(--shadow);
+  }
+  .journal-excerpt .sig{
+    display:block;
+    margin-top:1rem;
+    font-family:'Courier Prime', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+  }
+
+  /* ---------- section 2: questions ---------- */
+  #questions h2{ font-size:clamp(1.9rem, 4.2vw, 2.7rem); max-width:18ch; margin-bottom:0.6rem;}
+  .qa-grid{
+    margin-top:2.6rem;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1.4rem;
+  }
+  @media (max-width:720px){ .qa-grid{grid-template-columns:1fr;} }
+  .qa-card{
+    position:relative;
+    padding:1.9rem 1.8rem;
+    background:var(--paper);
+    border:1px solid var(--brown);
+    transition:transform .25s ease, box-shadow .25s ease;
+    overflow:hidden;
+  }
+  .qa-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 16px 34px -16px var(--shadow);
+  }
+  .qa-card .q{
+    font-family:'Fraunces', serif;
+    font-size:1.1rem;
+    margin-bottom:0.7rem;
+    line-height:1.3;
+    color:var(--ink);
+  }
+  .qa-card .a{
+    font-size:0.9rem;
+    color:var(--ink-soft);
+    font-family:'Courier Prime', monospace;
+  }
+  .qa-card .ring-stain{
+    width:120px; right:-30px; bottom:-30px; opacity:0.15;
+  }
+
+  /* ---------- section: quotes ---------- */
+  #quotes h2{ font-size:clamp(1.9rem, 4.2vw, 2.7rem); max-width:18ch; margin-bottom:0.6rem;}
+  .quotes-grid{
+    margin-top:2.6rem;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1.4rem;
+  }
+  @media (max-width:720px){ .quotes-grid{grid-template-columns:1fr;} }
+  .quote-card{
+    background:var(--paper-2);
+    border:1px dashed var(--brown-warm);
+    padding:1.8rem 1.7rem;
+    position:relative;
+  }
+  .quote-card .qtext{
+    font-family:'Special Elite', monospace;
+    font-size:0.92rem;
+    line-height:1.55;
+    color:var(--ink);
+  }
+  .quote-card .qtext::before{ content:"\201C"; color:var(--brown-warm); }
+  .quote-card .qtext::after{ content:"\201D"; color:var(--brown-warm); }
+  .quote-card .qwho{
+    display:block;
+    margin-top:1rem;
+    font-family:'Courier Prime', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .quote-card .qtag{
+    position:absolute;
+    top:0.9rem; right:1rem;
+    font-family:'Special Elite', monospace;
+    font-size:0.6rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--brown-warm);
+    opacity:0.75;
+  }
+
+  /* ---------- section 3: becoming ---------- */
+  #becoming h2{ font-size:clamp(1.9rem, 4.2vw, 2.7rem); max-width:16ch;}
+  .vignettes{
+    margin-top:2.6rem;
+    display:flex;
+    flex-direction:column;
+  }
+  .vignette{
+    display:grid;
+    grid-template-columns:64px 1fr;
+    gap:1.4rem;
+    padding:1.9rem 0;
+    border-top:1px solid var(--line);
+  }
+  .vignette:last-child{ border-bottom:1px solid var(--line); }
+  .vignette .mark{
+    font-family:'Special Elite', monospace;
+    font-size:0.72rem;
+    color:var(--gold);
+    padding-top:0.3rem;
+  }
+  .vignette h3{
+    font-size:1.2rem;
+    margin-bottom:0.4rem;
+    font-weight:500;
+    color:var(--paper);
+  }
+  .vignette p{ color:var(--cream-dim); font-size:0.94rem; max-width:60ch; font-family:'Fraunces', serif; }
+
+  /* ---------- section 4: margins ---------- */
+  #margins{ max-width:1000px; }
+  #margins h2{ font-size:clamp(1.9rem, 4.2vw, 2.7rem); max-width:16ch; margin-bottom:2.6rem;}
+  .margin-notes{
+    columns:2 280px;
+    column-gap:1.6rem;
+  }
+  @media (max-width:720px){ .margin-notes{columns:1;} }
+  .margin-note{
+    break-inside:avoid;
+    margin-bottom:1.6rem;
+    padding:1.6rem;
+    background:var(--paper);
+    position:relative;
+  }
+  .margin-note::before{
+    content:"\201C";
+    font-family:'Fraunces', serif;
+    font-size:2.2rem;
+    color:var(--brown-warm);
+    line-height:0;
+    display:block;
+    margin-bottom:0.4rem;
+    opacity:0.7;
+  }
+  .margin-note p{ font-size:0.92rem; color:var(--ink); font-family:'Special Elite', monospace; }
+  .margin-note .who{
+    display:block;
+    margin-top:0.9rem;
+    font-family:'Courier Prime', monospace;
+    font-size:0.66rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- CTA ---------- */
+  #start{
+    text-align:center;
+    padding-top:6rem;
+    padding-bottom:8rem;
+  }
+  #start .eyebrow{ display:block; margin-bottom:1.2rem; }
+  #start h2{
+    font-size:clamp(2rem, 4.8vw, 3.2rem);
+    max-width:16ch;
+    margin:0 auto 1.4rem;
+    color:var(--paper);
+  }
+  #start p.lede{ margin:0 auto; }
+  .start-form{
+    margin-top:2.4rem;
+    display:flex;
+    justify-content:center;
+    gap:0.7rem;
+    flex-wrap:wrap;
+  }
+  .start-form input[type="email"]{
+    font-family:'Courier Prime', monospace;
+    font-size:0.92rem;
+    padding:0.95rem 1.2rem;
+    width:300px;
+    max-width:70vw;
+    background:var(--paper);
+    border:1px solid var(--brown);
+    color:var(--ink);
+  }
+  .start-form input[type="email"]:focus{
+    outline:2px solid var(--gold);
+    outline-offset:2px;
+  }
+  .start-form button{
+    font-family:'Special Elite', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:0.95rem 1.7rem;
+    background:var(--gold);
+    color:var(--black);
+    border:none;
+    cursor:pointer;
+    transition:background .2s ease;
+  }
+  .start-form button:hover{ background:var(--paper); }
+  .start-form button:focus-visible, .start-form input:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+  /* ---------- footer ---------- */
+  footer{
+    position:relative; z-index:2;
+    padding:2.4rem 1.5rem 3rem;
+    text-align:center;
+    font-family:'Special Elite', monospace;
+    font-size:0.65rem;
+    letter-spacing:0.06em;
+    color:var(--cream-dim);
+    opacity:0.7;
+  }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="sidebar">
+  <span></span><span></span><span></span>
+</button>
+<div class="nav-scrim" id="navScrim"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="pages.png" alt="Pages of Coffee logo" class="logo-badge">
+    <span>Pages of<br>Coffee</span>
+  </div>
+  <nav class="sidebar-links" id="navLinks">
+    <a href="#realization">Writing</a>
+    <a href="#questions">Questions</a>
+    <a href="#quotes">Quotes</a>
+    <a href="#becoming">Becoming</a>
+    <a href="#margins">Margins</a>
+    <a href="begin.html">Begin</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a class="fb-link" href="https://www.facebook.com/pagesofcoffee/" target="_blank" rel="noopener">
+      <span class="fb-icon">f</span>
+      <span>Facebook</span>
+    </a>
+    <div class="sidebar-note">Follow us on Facebook</div>
+  </div>
+</aside>
+
+<div id="scroll-cup">
+  <span id="cup-progress-label">0%</span>
+  <svg viewBox="0 0 60 68">
+    <g id="steam">
+      <path d="M22 10 C 18 6, 26 3, 22 -1"></path>
+      <path d="M32 10 C 28 6, 36 3, 32 -1"></path>
+    </g>
+    <ellipse cx="30" cy="60" rx="26" ry="5" fill="var(--paper)" stroke="var(--gold)" stroke-width="1.4"/>
+    <path d="M10 24 L14 52 Q 30 58 46 52 L50 24 Z" fill="var(--black-2)" stroke="var(--gold)" stroke-width="1.6"/>
+    <clipPath id="cupClip">
+      <path d="M10 24 L14 52 Q 30 58 46 52 L50 24 Z"/>
+    </clipPath>
+    <rect id="coffee-fill" x="8" y="52" width="44" height="0" fill="var(--gold)" clip-path="url(#cupClip)"/>
+    <path d="M50 30 Q 62 30 60 40 Q 58 48 48 46" fill="none" stroke="var(--gold)" stroke-width="1.6"/>
+    <ellipse cx="30" cy="24" rx="20" ry="4" fill="var(--black-2)" stroke="var(--gold)" stroke-width="1.6"/>
+  </svg>
+</div>
+
+<main>
+<!-- HERO -->
+<section id="hero">
+  <svg class="ring-stain r1" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="var(--gold)" stroke-width="2"/><circle cx="100" cy="100" r="78" fill="none" stroke="var(--gold)" stroke-width="1" opacity="0.5"/></svg>
+  <svg class="ring-stain r2" viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--brown-warm)" stroke-width="2"/></svg>
+
+  <div class="hero-eyebrow">A journal for thinking out loud.</div>
+  <h1 class="hero-title">We become as life <br><em>quietly turns</em></h1>
+  <p class="hero-sub">Pages of Coffee is where I return to the thoughts I couldn't understand when they first arrived. I write not to have the answers, but to discover what stayed.</p>
+  <div class="hero-scrolldown">
+    <span>Turn the page</span>
+    <span class="line"></span>
+  </div>
+</section>
+
+<!-- REALIZATION -->
+<section id="realization">
+  <div class="page-mark">Page 01 — On Writing</div>
+  <div class="reveal">
+    <h2>Some realizations ask for silence before they ask for words.</h2>
+    <p class="lede">Some realizations never knock. They settle quietly into ordinary days, unnoticed until a sentence gives them a place to rest. Perhaps that is why I write, not to explain what happened, but to understand what it left behind.</p>
+  </div>
+  <div class="journal-excerpt reveal">
+    "I thought I was writing about the day. It turned out I was writing about myself."
+    <span class="sig">— Pages of Coffee</span>
+  </div>
+</section>
+
+<!-- QUESTIONS -->
+<section id="questions">
+  <div class="page-mark">Page 02 — Questions Worth Sitting With</div>
+  <div class="reveal">
+    <h2>The questions that have stayed longer than their answers.</h2>
+  </div>
+  <div class="qa-grid">
+    <div class="qa-card reveal">
+      <svg class="ring-stain" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--brown-warm)" stroke-width="4"/></svg>
+      <div class="q">When did I begin becoming someone else?</div>
+      <div class="a">Perhaps not in the moments that changed everything, but in the quiet ones I almost forgot. Looking back, I can only recognize the turning point because I've already walked past it.</div>
+    </div>
+    <div class="qa-card reveal">
+      <svg class="ring-stain" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--brown-warm)" stroke-width="4"/></svg>
+      <div class="q">What if peace has always been quieter than I expected?</div>
+      <div class="a">I've spent too much time searching for certainty, only to discover that peace rarely arrives with certainty. Sometimes it is simply the absence of pretending.</div>
+    </div>
+    <div class="qa-card reveal">
+      <svg class="ring-stain" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--brown-warm)" stroke-width="4"/></svg>
+      <div class="q">Can I miss the person I used to be and still let them go?</div>
+      <div class="a">There are versions of me I remember with tenderness. I don't wish to become them again. I only hope they know they were enough to bring me here.</div>
+    </div>
+    <div class="qa-card reveal">
+      <svg class="ring-stain" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--brown-warm)" stroke-width="4"/></svg>
+      <div class="q">How long can a question live without an answer?</div>
+      <div class="a">Long enough to become part of me. Long enough that, one day, I stop looking for an answer and start living differently because of it.</div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section id="quotes">
+  <div class="page-mark">Page 03 — Words That Stayed</div>
+  <div class="reveal">
+    <h2>The echoes I found in someone else's words.</h2>
+  </div>
+  <div class="quotes-grid">
+    <div class="quote-card reveal">
+      <span class="qtag">Life</span>
+      <div class="qtext">You have power over your mind, not outside events.</div>
+      <span class="qwho">— Marcus Aurelius</span>
+    </div>
+    <div class="quote-card reveal">
+      <span class="qtag">Faith</span>
+      <div class="qtext">The wound is the place where the light enters you.</div>
+      <span class="qwho">— Rumi</span>
+    </div>
+    <div class="quote-card reveal">
+      <span class="qtag">Relationships</span>
+      <div class="qtext">Friendship is born when one man says, "What! You too?"</div>
+      <span class="qwho">— C.S. Lewis</span>
+    </div>
+    <div class="quote-card reveal">
+      <span class="qtag">Life</span>
+      <div class="qtext">Life can only be understood backwards, but must be lived forwards.</div>
+      <span class="qwho">— Søren Kierkegaard</span>
+    </div>
+    <div class="quote-card reveal">
+      <span class="qtag">Faith</span>
+      <div class="qtext">Our hearts are restless until they rest in you.</div>
+      <span class="qwho">— St. Augustine</span>
+    </div>
+    <div class="quote-card reveal">
+      <span class="qtag">Relationships</span>
+      <div class="qtext">Love does not consist in gazing at each other, but looking outward together.</div>
+      <span class="qwho">— Antoine de Saint-Exupéry</span>
+    </div>
+  </div>
+</section>
+
+<!-- BECOMING -->
+<section id="becoming">
+  <div class="page-mark">Page 04 — Notes on Becoming</div>
+  <div class="reveal">
+    <h2>Not every answer arrives when it's needed.</h2>
+  </div>
+  <div class="vignettes">
+    <div class="vignette reveal">
+      <div class="mark">i.</div>
+      <div>
+        <h3>Some names arrive long after the feeling.</h3>
+        <p>There are days I carry a weight I cannot explain, until a single sentence finally calls it by its name.</p>
+      </div>
+    </div>
+    <div class="vignette reveal">
+      <div class="mark">ii.</div>
+      <div>
+        <h3>Not every silence asks to be broken.</h3>
+        <p>Some thoughts are meant to remain unfinished, lingering like evening light that refuses to leave the room.</p>
+      </div>
+    </div>
+    <div class="vignette reveal">
+      <div class="mark">iii.</div>
+      <div>
+        <h3>I often meet older versions of myself.</h3>
+        <p>They wait between forgotten words, reminding me that becoming has never been a straight road.</p>
+      </div>
+    </div>
+    <div class="vignette reveal">
+      <div class="mark">iv.</div>
+      <div>
+        <h3>The smallest moments leave the deepest echoes.</h3>
+        <p>A quiet sentence written on an ordinary day can outlive the loudest seasons of my life.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARGINS -->
+<section id="margins">
+  <div class="page-mark">Page 05 — In the Margins</div>
+  <div class="reveal">
+    <h2>The thoughts I couldn't leave behind.</h2>
+  </div>
+  <div class="margin-notes reveal">
+    <div class="margin-note">
+      <p>I started using this to track ideas for school. I didn't expect it to become the place I actually work through what I'm feeling.</p>
+      <span class="who">— a nightly writer</span>
+    </div>
+    <div class="margin-note">
+      <p>The questions section is the only part of my routine that slows me down on purpose. I need that more than I realized.</p>
+      <span class="who">— a slow reader</span>
+    </div>
+    <div class="margin-note">
+      <p>I went back and read my first month of entries. I almost didn't recognize how much clearer my thinking has gotten.</p>
+      <span class="who">— six months in</span>
+    </div>
+    <div class="margin-note">
+      <p>It doesn't try to fix you. It just gives the thought somewhere to land, which turns out to be most of what I needed.</p>
+      <span class="who">— a returning writer</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Pages of Coffee — Life, imperfectly written.
+</footer>
+</main>
+
+<script>
+  const fill = document.getElementById('coffee-fill');
+  const label = document.getElementById('cup-progress-label');
+  const cupWrap = document.getElementById('scroll-cup');
+  let steamTimeout;
+
+  function updateCup(){
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(1, window.scrollY / docHeight) : 0;
+    const maxHeight = 28;
+    const h = pct * maxHeight;
+    fill.setAttribute('height', h);
+    fill.setAttribute('y', 52 - h);
+    label.textContent = Math.round(pct * 100) + '%';
+  }
+
+  function onScroll(){
+    updateCup();
+    cupWrap.classList.add('steaming');
+    clearTimeout(steamTimeout);
+    steamTimeout = setTimeout(()=> cupWrap.classList.remove('steaming'), 900);
+  }
+
+  window.addEventListener('scroll', onScroll, {passive:true});
+  updateCup();
+
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(el=>io.observe(el));
+
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  const navScrim = document.getElementById('navScrim');
+
+  function closeMobileNav(){
+    menuToggle.classList.remove('open');
+    sidebar.classList.remove('open');
+    navScrim.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+  }
+  function toggleMobileNav(){
+    const isOpen = sidebar.classList.toggle('open');
+    menuToggle.classList.toggle('open', isOpen);
+    navScrim.classList.toggle('open', isOpen);
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+  }
+  menuToggle.addEventListener('click', toggleMobileNav);
+  navScrim.addEventListener('click', closeMobileNav);
+  sidebar.querySelectorAll('.sidebar-links a').forEach(a => a.addEventListener('click', closeMobileNav));
+  window.addEventListener('resize', () => { if(window.innerWidth > 860) closeMobileNav(); });
+</script>
+
+</body>
+</html>
